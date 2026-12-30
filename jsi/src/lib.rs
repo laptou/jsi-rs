@@ -75,7 +75,7 @@ pub fn init(
         call_invoker.as_ref().unwrap()
     );
 
-    let runtime_handle = RuntimeHandle::new_unchecked(rt);
+    let runtime_handle = unsafe { RuntimeHandle::new_unchecked(rt) };
     let call_invoker = CallInvoker::new(call_invoker);
 
     (runtime_handle, call_invoker)
