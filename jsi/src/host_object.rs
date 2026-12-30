@@ -91,7 +91,7 @@ impl<'rt, T: UserHostObject<'rt>> sys::HostObjectImpl for UserHostObjectWrapper<
         rt: Pin<&mut sys::Runtime>,
         name: &sys::PropNameID,
     ) -> anyhow::Result<cxx::UniquePtr<sys::JsiValue>> {
-        let mut rt = RuntimeHandle::new_unchecked(unsafe { rt.get_unchecked_mut() as *mut _ });
+        let mut rt = unsafe { RuntimeHandle::new_unchecked(rt.get_unchecked_mut() as *mut _) };
         let name = PropName(sys::PropNameID_copy(name, rt.get_inner_mut()), PhantomData);
         let value = UserHostObject::get(&mut self.0, name, &mut rt)?;
         Ok(value.0)
@@ -103,14 +103,14 @@ impl<'rt, T: UserHostObject<'rt>> sys::HostObjectImpl for UserHostObjectWrapper<
         name: &sys::PropNameID,
         value: &sys::JsiValue,
     ) -> anyhow::Result<()> {
-        let mut rt = RuntimeHandle::new_unchecked(unsafe { rt.get_unchecked_mut() as *mut _ });
+        let mut rt = unsafe { RuntimeHandle::new_unchecked(rt.get_unchecked_mut() as *mut _) };
         let name = PropName(sys::PropNameID_copy(name, rt.get_inner_mut()), PhantomData);
         let value = JsiValue(sys::Value_copy(value, rt.get_inner_mut()), PhantomData);
         UserHostObject::set(&mut self.0, name, value, &mut rt)
     }
 
     fn properties(&mut self, rt: Pin<&mut sys::Runtime>) -> Vec<cxx::UniquePtr<sys::PropNameID>> {
-        let mut rt = RuntimeHandle::new_unchecked(unsafe { rt.get_unchecked_mut() as *mut _ });
+        let mut rt = unsafe { RuntimeHandle::new_unchecked(rt.get_unchecked_mut() as *mut _) };
         let props = UserHostObject::properties(&mut self.0, &mut rt);
         props.into_iter().map(|p| p.0).collect()
     }
