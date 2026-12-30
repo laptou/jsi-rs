@@ -8,10 +8,15 @@ use std::pin::Pin;
 pub struct RuntimeHandle<'rt>(pub(crate) *mut sys::Runtime, PhantomData<&'rt mut ()>);
 
 impl<'rt> RuntimeHandle<'rt> {
-    // Creates a new RuntimeHandle; it's the caller's responsibility to make
-    // sure that the runtime is not destroyed while objects under this runtime
-    // are still being used
-    pub fn new_unchecked(ptr: *mut sys::Runtime) -> Self {
+    /// Creates a new runtime handle from a raw runtime pointer.
+    ///
+    /// # Safety
+    ///
+    /// The pointer must be non-null, point to a valid `sys::Runtime`, and
+    /// remain valid for the lifetime encoded in the returned handle. The
+    /// runtime must not be destroyed while objects created from this handle
+    /// are still in use.
+    pub unsafe fn new_unchecked(ptr: *mut sys::Runtime) -> Self {
         RuntimeHandle(ptr, PhantomData)
     }
 
